@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi 16 Personality Factors</title>
+    <style>
+        :root {
+            --primary: #10b981; 
+            --primary-hover: #059669;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            max-width: 700px;
+            width: 100%;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        h1 { margin-top: 0; font-size: 1.5rem; }
+        p { color: var(--text-muted); line-height: 1.6; }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 12px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .btn:hover { background-color: var(--primary-hover); }
+        
+        .btn-option {
+            background-color: white;
+            color: var(--text-main);
+            border: 2px solid #e2e8f0;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .btn-option:hover {
+            border-color: var(--primary);
+            background-color: #ecfdf5;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 20px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .back-link:hover { text-decoration: underline; }
+
+        .progress-container {
+            width: 100%;
+            background-color: #e2e8f0;
+            border-radius: 999px;
+            height: 8px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .progress-bar { height: 100%; background-color: var(--primary); width: 0%; transition: width 0.3s; }
+        .screen { display: none; }
+        .screen.active { display: block; }
+        .question-text { font-size: 1.2rem; margin-bottom: 20px; font-weight: 500; line-height: 1.5; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- HALAMAN DEPAN -->
+        <div id="start-screen" class="screen active">
+            <h1>Tes Kepribadian (16PF)</h1>
+            <p>Instrumen ini terdiri atas 112 pernyataan yang menggambarkan berbagai situasi dan kecenderungan pribadi dalam bekerja. Tidak ada jawaban yang mutlak benar atau salah.</p>
+            <p>Pilihlah salah satu respons: <strong>Setuju, Ragu-ragu, atau Tidak Setuju</strong>.</p>
+            <button class="btn" onclick="startTest()">Mulai Simulasi</button>
+            <a href="index.html" class="back-link">&larr; Kembali ke Dasbor</a>
+        </div>
+
+        <!-- HALAMAN UJIAN -->
+        <div id="test-screen" class="screen">
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <p id="question-counter" style="text-align: right; font-size: 0.85rem; margin-top: -10px; font-weight: bold;"></p>
+            
+            <div class="question-text" id="question-text">Pernyataan akan muncul di sini...</div>
+            
+            <div class="options-grid">
+                <button class="btn btn-option" onclick="selectAnswer('A')">A. Setuju</button>
+                <button class="btn btn-option" onclick="selectAnswer('B')">B. Ragu-ragu</button>
+                <button class="btn btn-option" onclick="selectAnswer('C')">C. Tidak Setuju</button>
+            </div>
+        </div>
+
+        <!-- HALAMAN HASIL -->
+        <div id="result-screen" class="screen">
+            <h1>Simulasi Selesai!</h1>
+            <p>Terima kasih telah menyelesaikan instrumen 16PF.</p>
+            <div style="background-color: #f1f5f9; padding: 20px; border-radius: 8px; text-align: left; margin-bottom: 15px;">
+                <p><strong>Rangkuman Respons:</strong></p>
+                <p id="result-summary"></p>
+            </div>
+            <button class="btn" onclick="location.reload()">Ulangi Tes</button>
+            <a href="index.html" class="back-link">&larr; Kembali ke Dasbor</a>
+        </div>
+    </div>
+
+    <script>
+        // Database Soal 16 PF
+        const questions = [
+            "Ketika anak didik terlihat murung tanpa bercerita apa pun, saya lebih dulu menghampiri dan menanyakan keadaannya.",
+            "Bagi saya, mengobrol santai dengan rekan kerja di sela waktu istirahat lebih terasa menyenangkan daripada basa-basi yang melelahkan.",
+            "Saat rekan satu tim menghadapi kesulitan pribadi, ada dorongan dalam diri saya untuk ikut membantu meski itu di luar tugas resmi.",
+            "Saya cenderung mengingat detail kecil tentang orang di sekitar saya, seperti kebiasaan atau hal-hal yang mereka sukai.",
+            "Menghadapi anak yang menangis atau ketakutan, reaksi pertama saya adalah mendekat dan menenangkan, bukan menunggu arahan.",
+            "Saya merasa lebih nyaman bekerja dalam suasana akrab dan penuh percakapan dibanding suasana formal yang berjarak."
+            // Tambahkan sisa pernyataan dari soal No. 7 hingga 112 di sini
+        ];
+
+        let currentIndex = 0;
+        let answers = { A: 0, B: 0, C: 0 };
+        
+        const startScreen = document.getElementById('start-screen');
+        const testScreen = document.getElementById('test-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const questionText = document.getElementById('question-text');
+        const progressBar = document.getElementById('progress-bar');
+        const questionCounter = document.getElementById('question-counter');
+
+        function startTest() {
+            startScreen.classList.remove('active');
+            testScreen.classList.add('active');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            questionText.innerText = questions[currentIndex];
+            questionCounter.innerText = `Pernyataan ${currentIndex + 1} / ${questions.length}`;
+            const progressPercent = (currentIndex / questions.length) * 100;
+            progressBar.style.width = progressPercent + "%";
+        }
+
+        function selectAnswer(choice) {
+            answers[choice]++;
+            currentIndex++;
+
+            if (currentIndex < questions.length) {
+                showQuestion();
+            } else {
+                finishTest();
+            }
+        }
+
+        function finishTest() {
+            testScreen.classList.remove('active');
+            resultScreen.classList.add('active');
+            progressBar.style.width = "100%";
+
+            document.getElementById('result-summary').innerHTML = `
+                Setuju (A): <strong>${answers.A}</strong><br>
+                Ragu-ragu (B): <strong>${answers.B}</strong><br>
+                Tidak Setuju (C): <strong>${answers.C}</strong><br><br>
+                <em>Catatan Evaluasi (Untuk Tim Psikolog / Asesor):</em><br>
+                Jawaban Anda akan dianalisis lebih lanjut untuk mengukur komponen seperti Stabilitas Emosi, Dominansi, Kewaspadaan, dan Kemandirian (Self-Reliance) guna memastikan kecocokan dengan kriteria instansi.
+            `;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi MMPI-2</title>
+    <style>
+        :root {
+            --primary: #ef4444; /* Warna merah untuk MMPI */
+            --primary-hover: #dc2626;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            max-width: 700px;
+            width: 100%;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        h1 { margin-top: 0; font-size: 1.5rem; }
+        p { color: var(--text-muted); line-height: 1.6; }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 12px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .btn:hover { background-color: var(--primary-hover); }
+        
+        .btn-option {
+            background-color: white;
+            color: var(--text-main);
+            border: 2px solid #e2e8f0;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .btn-option:hover {
+            border-color: var(--primary);
+            background-color: #fef2f2;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 20px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .back-link:hover { text-decoration: underline; }
+
+        .progress-container {
+            width: 100%;
+            background-color: #e2e8f0;
+            border-radius: 999px;
+            height: 8px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .progress-bar { height: 100%; background-color: var(--primary); width: 0%; transition: width 0.3s; }
+        .screen { display: none; }
+        .screen.active { display: block; }
+        .question-text { font-size: 1.2rem; margin-bottom: 20px; font-weight: 500; line-height: 1.5; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- HALAMAN DEPAN -->
+        <div id="start-screen" class="screen active">
+            <h1>Tes Kesehatan Mental (MMPI-2)</h1>
+            <p>Tes ini murni untuk menilai Kesehatan Mental personal seseorang[cite: 2]. Instrumen ini sangat komprehensif dan berisi ratusan pernyataan mengenai kondisi fisik, emosional, dan pandangan Anda.</p>
+            <p>Pilihlah <strong>Benar</strong> jika pernyataan tersebut sesuai dengan diri Anda, atau <strong>Salah</strong> jika tidak sesuai[cite: 1, 2].</p>
+            <button class="btn" onclick="startTest()">Mulai Simulasi</button>
+            <a href="index.html" class="back-link">&larr; Kembali ke Dasbor</a>
+        </div>
+
+        <!-- HALAMAN UJIAN -->
+        <div id="test-screen" class="screen">
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <p id="question-counter" style="text-align: right; font-size: 0.85rem; margin-top: -10px; font-weight: bold;"></p>
+            
+            <div class="question-text" id="question-text">Pernyataan akan muncul di sini...</div>
+            
+            <div class="options-grid">
+                <button class="btn btn-option" onclick="selectAnswer('Benar')">A. Benar</button>
+                <button class="btn btn-option" onclick="selectAnswer('Salah')">B. Salah</button>
+            </div>
+        </div>
+
+        <!-- HALAMAN HASIL -->
+        <div id="result-screen" class="screen">
+            <h1>Simulasi Selesai!</h1>
+            <p>Terima kasih telah menyelesaikan instrumen MMPI.</p>
+            <div style="background-color: #f1f5f9; padding: 20px; border-radius: 8px; text-align: left; margin-bottom: 15px;">
+                <p><strong>Rangkuman Respons:</strong></p>
+                <p id="result-summary"></p>
+            </div>
+            <button class="btn" onclick="location.reload()">Ulangi Tes</button>
+            <a href="index.html" class="back-link">&larr; Kembali ke Dasbor</a>
+        </div>
+    </div>
+
+    <script>
+        // Database Soal MMPI (Masukkan seluruh pernyataan di sini)
+        const questions = [
+            // Sampel Skala Kebohongan (L Scale)
+            "Sepanjang karier saya bekerja, saya tidak pernah sekalipun merasa jengkel terhadap rekan kerja meskipun mereka melakukan kesalahan yang berulang.",
+            "Setiap janji yang saya ucapkan, baik kepada atasan maupun kepada rekan kerja, tanpa terkecuali selalu saya tepati persis sesuai waktu yang dijanjikan.",
+            // Sampel Skala F (Infrequency)
+            "Saya kadang dapat mendengar rekan kerja berbicara dari jarak tiga lantai di atas ruangan saya tanpa bantuan alat apa pun.",
+            // Sampel Skala Klinis Hs (Hypochondriasis)
+            "Saya sering merasakan sakit kepala yang muncul tepat sebelum tenggat pekerjaan penting.",
+            "Setiap kali menghadapi rapat besar, perut saya cenderung terasa mual tanpa sebab medis yang jelas.",
+            // Sampel Skala Klinis D (Depression)
+            "Saya merasa sedih hampir sepanjang hari akhir-akhir ini, tanpa sebab yang jelas."
+            // Tambahkan terus hingga soal ke-536 dari dokumen PDF Anda...
+        ];
+
+        let currentIndex = 0;
+        let answers = { Benar: 0, Salah: 0 };
+        
+        const startScreen = document.getElementById('start-screen');
+        const testScreen = document.getElementById('test-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const questionText = document.getElementById('question-text');
+        const progressBar = document.getElementById('progress-bar');
+        const questionCounter = document.getElementById('question-counter');
+
+        function startTest() {
+            startScreen.classList.remove('active');
+            testScreen.classList.add('active');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            questionText.innerText = questions[currentIndex];
+            questionCounter.innerText = `Pernyataan ${currentIndex + 1} / ${questions.length}`;
+            const progressPercent = (currentIndex / questions.length) * 100;
+            progressBar.style.width = progressPercent + "%";
+        }
+
+        function selectAnswer(choice) {
+            answers[choice]++;
+            currentIndex++;
+
+            if (currentIndex < questions.length) {
+                showQuestion();
+            } else {
+                finishTest();
+            }
+        }
+
+        function finishTest() {
+            testScreen.classList.remove('active');
+            resultScreen.classList.add('active');
+            progressBar.style.width = "100%";
+
+            document.getElementById('result-summary').innerHTML = `
+                Menjawab Benar: <strong>${answers.Benar}</strong><br>
+                Menjawab Salah: <strong>${answers.Salah}</strong><br><br>
+                <em>Catatan Evaluasi (Untuk Tim Psikolog / Asesor):</em><br>
+                Respons akan diolah melalui matriks validitas (L, F, K)[cite: 2] untuk mendeteksi konsistensi, sebelum dipetakan ke dalam 10 skala klinis (seperti Depresi, Paranoia, atau Hipomania) guna mendapatkan profil kesehatan mental yang akurat[cite: 1, 2].
+            `;
+        }
+    </script>
+</body>
+</html>

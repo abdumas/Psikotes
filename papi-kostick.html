@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi PAPI Kostick</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            max-width: 700px;
+            width: 100%;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        h1 { margin-top: 0; font-size: 1.5rem; color: var(--text-main); }
+        p { color: var(--text-muted); line-height: 1.6; }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            width: 100%;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .btn:hover { background-color: var(--primary-hover); }
+        
+        .btn-option {
+            background-color: white;
+            color: var(--text-main);
+            border: 2px solid #e2e8f0;
+            text-align: left;
+            padding: 15px 20px;
+            font-weight: normal;
+        }
+
+        .btn-option:hover {
+            border-color: var(--primary);
+            background-color: #eff6ff;
+        }
+
+        .progress-container {
+            width: 100%;
+            background-color: #e2e8f0;
+            border-radius: 999px;
+            height: 8px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .screen { display: none; }
+        .screen.active { display: block; }
+
+        .result-box {
+            background-color: #f1f5f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        .score-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 20px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .back-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- HALAMAN DEPAN -->
+        <div id="start-screen" class="screen active">
+            <h1>Instrumen Kepribadian PAPI Kostick</h1>
+            <p>Tes ini didesain untuk mengungkap perilaku serta preferensi yang mempengaruhi kecocokan dengan pekerjaan atau jabatan operasional pelayanan. Tes ini mengukur 20 aspek kepribadian.</p>
+            <p><strong>Tidak ada jawaban benar atau salah.</strong> Pilihlah satu pernyataan yang paling menggambarkan diri Anda.</p>
+            <button class="btn" onclick="startTest()">Mulai Simulasi</button>
+            <a href="index.html" class="back-link">&larr; Kembali ke Dasbor</a>
+        </div>
+
+        <!-- HALAMAN UJIAN -->
+        <div id="test-screen" class="screen">
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <p id="question-counter" style="text-align: right; font-size: 0.85rem; margin-top: -10px; font-weight: bold;"></p>
+            
+            <h2 style="margin-bottom: 20px; font-size: 1.2rem;">Pilih pernyataan yang paling sesuai:</h2>
+            <button class="btn btn-option" id="btn-a" onclick="selectAnswer('A')"></button>
+            <button class="btn btn-option" id="btn-b" onclick="selectAnswer('B')"></button>
+        </div>
+
+        <!-- HALAMAN HASIL -->
+        <div id="result-screen" class="screen">
+            <h1>Simulasi Selesai</h1>
+            <p>Terima kasih telah menyelesaikan instrumen PAPI Kostick.</p>
+            
+            <div id="result-content" class="result-box">
+                <!-- Hasil diinjeksi di sini -->
+            </div>
+
+            <button class="btn" onclick="location.reload()" style="margin-top: 20px;">Ulangi Tes</button>
+            <a href="index.html" class="back-link">&larr; Kembali ke Dasbor</a>
+        </div>
+    </div>
+
+    <script>
+        // Database Soal PAPI Kostick dengan Kode Aspek
+        const questions = [
+            { 
+                a: "Saya bisa segera menentukan langkah kalau ada masalah mendadak di asrama, tanpa menunggu arahan lebih dulu", traitA: "I", 
+                b: "Saya lebih tenang bekerja kalau setiap langkah sudah diatur jelas dalam SOP dan ada pengawasan atasan", traitB: "W" 
+            },
+            { 
+                a: "Saya senang kalau hasil kerja saya diakui sebagai yang terbaik dibanding rekan kerja lain", traitA: "X", 
+                b: "Saya lebih fokus menuntaskan tugas sampai selesai daripada memikirkan siapa yang paling menonjol", traitB: "N" 
+            },
+            { 
+                a: "Saya tidak segan menegur langsung kalau ada rekan kerja yang lalai menjalankan tugasnya", traitA: "P", 
+                b: "Saya terbiasa bekerja dengan ritme cepat supaya semua pekerjaan administratif selesai tepat waktu", traitB: "T" 
+            },
+            { 
+                a: "Saya lebih suka menyelesaikan laporan sendiri sampai tuntas sebelum membicarakannya dengan orang lain", traitA: "N", 
+                b: "Saya senang memperluas relasi dengan berbagai pihak yang berkaitan dengan pekerjaan saya", traitB: "S" 
+            },
+            { 
+                a: "Saya terdorong untuk terus meningkatkan capaian kerja saya dari waktu ke waktu", traitA: "A", 
+                b: "Saya nyaman mengambil tanggung jawab mengoordinasikan pekerjaan rekan-rekan satu tim", traitB: "P" 
+            }
+            // Anda tinggal menambahkan pasangan pernyataan ke-6 hingga ke-90 di sini, 
+            // beserta kode trait-nya (N, A, G, L, P, I, T, V, X, B, O, S, R, D, C, K, Z, E, F, W).
+        ];
+
+        let currentIndex = 0;
+        
+        // Objek untuk menyimpan skor ke-20 Aspek
+        let scores = {
+            N: 0, A: 0, G: 0, // Work Direction
+            L: 0, P: 0, I: 0, // Leadership
+            T: 0, V: 0,       // Activity
+            X: 0, B: 0, O: 0, S: 0, // Social Nature
+            R: 0, D: 0, C: 0, // Work Style
+            K: 0, Z: 0, E: 0, // Temperament
+            F: 0, W: 0        // Followership
+        };
+        
+        const startScreen = document.getElementById('start-screen');
+        const testScreen = document.getElementById('test-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const btnA = document.getElementById('btn-a');
+        const btnB = document.getElementById('btn-b');
+        const progressBar = document.getElementById('progress-bar');
+        const questionCounter = document.getElementById('question-counter');
+
+        function startTest() {
+            startScreen.classList.remove('active');
+            testScreen.classList.add('active');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const currentQ = questions[currentIndex];
+            
+            btnA.innerText = "A. " + currentQ.a;
+            btnB.innerText = "B. " + currentQ.b;
+            
+            questionCounter.innerText = `Soal ${currentIndex + 1} dari ${questions.length}`;
+            const progressPercent = (currentIndex / questions.length) * 100;
+            progressBar.style.width = progressPercent + "%";
+        }
+
+        function selectAnswer(choice) {
+            const currentQ = questions[currentIndex];
+            
+            // Tambahkan poin ke aspek yang dipilih
+            if (choice === 'A') {
+                scores[currentQ.traitA]++;
+            } else {
+                scores[currentQ.traitB]++;
+            }
+
+            currentIndex++;
+
+            if (currentIndex < questions.length) {
+                showQuestion();
+            } else {
+                finishTest();
+            }
+        }
+
+        function finishTest() {
+            testScreen.classList.remove('active');
+            resultScreen.classList.add('active');
+            progressBar.style.width = "100%";
+
+            const resultContent = document.getElementById('result-content');
+            
+            resultContent.innerHTML = `
+                <p><strong>Distribusi Skor Kepribadian Anda:</strong></p>
+                <div class="score-grid">
+                    <div>
+                        <strong>Arah Kerja:</strong><br>
+                        Penyelesaian Tugas (N): ${scores.N}<br>
+                        Dorongan Prestasi (A): ${scores.A}<br>
+                        Intensitas Kerja (G): ${scores.G}
+                    </div>
+                    <div>
+                        <strong>Kepemimpinan:</strong><br>
+                        Peran Pemimpin (L): ${scores.L}<br>
+                        Kontrol Orang Lain (P): ${scores.P}<br>
+                        Pengambilan Keputusan (I): ${scores.I}
+                    </div>
+                </div>
+                <br>
+                <p><em>Catatan Analisis (Untuk Tim Psikolog / Asesor):</em></p>
+                <p>Profil di atas akan dianalisis untuk melihat dinamika dan preferensi perilaku kandidat. Misalnya, skor (I) yang tinggi dipadukan dengan skor (W) yang rendah menunjukkan kemandirian operasional yang kuat tanpa memerlukan pengawasan ketat.</p>
+            `;
+        }
+    </script>
+</body>
+</html>

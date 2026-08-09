@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Simulasi Psikotes & Kesehatan Mental</title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --secondary: #3b82f6;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            text-align: center;
+            max-width: 600px;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            color: var(--primary);
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            border-top: 5px solid var(--secondary);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 { font-size: 1.25rem; margin-top: 0; }
+        .card p { color: #64748b; font-size: 0.95rem; line-height: 1.5; margin-bottom: 20px; }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--secondary);
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover { background-color: #2563eb; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Portal Simulasi Psikotes & Evaluasi</h1>
+        <p>Kenali profil kepribadian dan kesehatan mental Anda sebelum menghadapi tahapan seleksi yang sesungguhnya.</p>
+    </div>
+
+    <div class="grid">
+        <!-- Card 1: PAPI Kostick -->
+        <div class="card">
+            <h2>PAPI Kostick</h2>
+            <p>Tes dinamika kepribadian dan gaya kerja dengan model pilihan ganda (A/B). Digunakan untuk memetakan kesesuaian posisi.</p>
+            <a href="papi-kostick.html" class="btn">Mulai Simulasi</a>
+        </div>
+
+        <!-- Card 2: 16 PF -->
+        <div class="card">
+            <h2>16 Personality Factors</h2>
+            <p>Tes dengan 112 pernyataan untuk menilai 16 dimensi kepribadian seperti kehangatan, penalaran, dan stabilitas emosi.</p>
+            <a href="16pf.html" class="btn">Mulai Simulasi</a>
+        </div>
+
+        <!-- Card 3: MMPI -->
+        <div class="card" style="border-top-color: #ef4444;">
+            <h2>Kesehatan Mental (MMPI)</h2>
+            <p>Tes klinis komprehensif untuk melihat profil kesehatan mental, mendeteksi stres, dan kecenderungan psikologis.</p>
+            <a href="mmpi.html" class="btn">Segera Hadir</a>
+        </div>
+    </div>
+
+</body>
+</html>
